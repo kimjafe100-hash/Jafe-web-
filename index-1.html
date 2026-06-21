@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAFE</title>
+<style>
+  /* ============================================
+     JAFE — Design Tokens
+     Base: near-black charcoal canvas (#1E1E1D) + warm bone text (#EDE9E1)
+     Signature: the "thought-line" — a single hairline that grows under
+     the active quote like a heartbeat, echoing the two rules in the JAFE
+     mark itself.
+     Themes are alternate palettes the user can pick from settings.
+     ============================================ */
+  :root{
+    --bg: #1E1E1D;
+    --bg-raised: #262625;
+    --bone: #EDE9E1;
+    --bone-dim: #A9A59C;
+    --line: #4A4844;
+    --accent: #C9A06A; /* warm brass, echoes the logo sparkle */
+    --accent-soft: rgba(201,160,106,0.14);
+    --danger: #C9695C;
+    --good: #7FA993;
+
+    --serif: 'JafeSerif', Georgia, 'Times New Roman', serif;
+    --display: 'JafeDisplay', 'Arial Narrow', sans-serif;
+    --mono: 'JafeMono', 'Courier New', monospace;
+
+    --radius: 2px;
+    --maxw: 720px;
+  }
+
+  /* Alternate themes — applied via [data-theme] on <html> */
+  html[data-theme="dusk"]{
+    --bg:#1B1F2A; --bg-raised:#222838; --bone:#E8E6F0; --bone-dim:#9A9CB5;
+    --line:#3A3F55; --accent:#8FA8D8; --accent-soft:rgba(143,168,216,0.14);
+  }
+  html[data-theme="olive"]{
+    --bg:#1C1F1A; --bg-raised:#242822; --bone:#E9E7DA; --bone-dim:#A3A693;
+    --line:#41453A; --accent:#9CAD6C; --accent-soft:rgba(156,173,108,0.14);
+  }
+  html[data-theme="rosewood"]{
+    --bg:#201517; --bg-raised:#2A1C1F; --bone:#EFE3E0; --bone-dim:#B79A98;
+    --line:#4A3338; --accent:#D08E7C; --accent-soft:rgba(208,142,124,0.14);
+  }
+  html[data-theme="ink"]{
+    --bg:#15161A; --bg-raised:#1D1F25; --bone:#E5E7EE; --bone-dim:#8C8FA0;
+    --line:#33363F; --accent:#7CC4C4; --accent-soft:rgba(124,196,196,0.14);
+  }
+  html[data-theme="parchment"]{
+    --bg:#EDE6D6; --bg-raised:#E2D9C5; --bone:#2B2620; --bone-dim:#6B6354;
+    --line:#C9BFA8; --accent:#8A4B3B; --accent-soft:rgba(138,75,59,0.12);
+  }
+
+  /* JAFE-named themes — one mood per letter of the mark */
+  html[data-theme="jasper"]{
+    --bg:#1A1411; --bg-raised:#221A16; --bone:#F0E4D8; --bone-dim:#B49C8B;
+    --line:#4A372C; --accent:#C25B3E; --accent-soft:rgba(194,91,62,0.14);
+  }
+  html[data-theme="amber"]{
+    --bg:#221B0E; --bg-raised:#2C2412; --bone:#F3E9D2; --bone-dim:#BBA982;
+    --line:#54451F; --accent:#E0A52E; --accent-soft:rgba(224,165,46,0.16);
+  }
+  html[data-theme="forest"]{
+    --bg:#11201A; --bg-raised:#172921; --bone:#E2EDE5; --bone-dim:#90A99B;
+    --line:#2C463A; --accent:#4FA37D; --accent-soft:rgba(79,163,125,0.16);
+  }
+  html[data-theme="ebony"]{
+    --bg:#0E0E10; --bg-raised:#171718; --bone:#EDEDEF; --bone-dim:#8C8C92;
+    --line:#2D2D30; --accent:#9D8CF0; --accent-soft:rgba(157,140,240,0.16);
+  }
+
+  @font-face{
+    font-family:'JafeDisplay';
+    src: local('Arial Narrow');
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--bone);
+    font-family:var(--serif);
+    min-height:100vh;
+    transition:background .4s ease, color .4s ease;
+    overflow-x:hidden;
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer; background:none; border:none; color:inherit;}
+  input, select, textarea{font-family:inherit; color:inherit;}
+
+  ::selection{background:var(--accent-soft); color:var(--bone);}
+
+  :focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+
+  .container{
+    max-width:var(--maxw);
+    margin:0 auto;
+    padding:0 24px;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:40;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width:var(--maxw);
+    margin:0 auto;
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .brand{
+    font-family:var(--display);
+    letter-spacing:0.32em;
+    font-size:20px;
+    font-weight:700;
+    display:flex;
+    flex-direction:column;
+    line-height:1;
+  }
+  .brand .rule{
+    height:1px;
+    background:var(--bone);
+    width:100%;
+    margin:5px 0;
+    opacity:0.85;
+  }
+  .topbar-actions{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .icon-btn{
+    width:34px; height:34px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--line);
+    font-size:15px;
+    transition:border-color .2s, transform .15s;
+  }
+  .icon-btn:hover{border-color:var(--accent); transform:translateY(-1px);}
+  .avatar-btn{
+    width:34px; height:34px;
+    border-radius:50%;
+    overflow:hidden;
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px;
+    background:var(--bg-raised);
+  }
+  .avatar-btn img{width:100%; height:100%; object-fit:cover;}
+
+  .lang-toggle{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:5px 10px;
+    display:flex;
+    gap:6px;
+  }
+  .lang-toggle span{opacity:0.4; transition:opacity .2s;}
+  .lang-toggle span.active{opacity:1; color:var(--accent);}
+
+  /* ---------- Status strip (time/weather) ---------- */
+  .statusbar{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--bone-dim);
+    letter-spacing:0.04em;
+    border-bottom:1px solid var(--line);
+    background:var(--bg-raised);
+  }
+  .statusbar-inner{
+    max-width:var(--maxw);
+    margin:0 auto;
+    padding:8px 24px;
+    display:flex;
+    gap:18px;
+    overflow-x:auto;
+    white-space:nowrap;
+  }
+  .statusbar-inner::-webkit-scrollbar{display:none;}
+  .status-chip{display:flex; align-items:center; gap:6px;}
+  .status-chip .dot{width:5px; height:5px; border-radius:50%; background:var(--accent);}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding:64px 0 40px;
+    position:relative;
+  }
+  .hero-eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.18em;
+    color:var(--accent);
+    text-transform:uppercase;
+    margin-bottom:18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .hero-eyebrow::before{
+    content:'';
+    width:18px; height:1px;
+    background:var(--accent);
+  }
+  .quote-stage{
+    min-height:170px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+  .quote-text{
+    font-size:clamp(26px, 5vw, 38px);
+    line-height:1.25;
+    font-weight:400;
+    letter-spacing:-0.01em;
+  }
+  .quote-text .mark{color:var(--accent); font-style:italic;}
+  .quote-source{
+    margin-top:18px;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--bone-dim);
+    letter-spacing:0.04em;
+  }
+  /* the "thought-line" signature: grows under the quote, like a pulse */
+  .thought-line{
+    margin-top:22px;
+    height:1px;
+    background:var(--line);
+    position:relative;
+    overflow:hidden;
+  }
+  .thought-line::after{
+    content:'';
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:100%;
+    background:var(--accent);
+    transform-origin:left;
+    animation:growLine 7s linear forwards;
+  }
+  @keyframes growLine{ from{transform:scaleX(0);} to{transform:scaleX(1);} }
+
+  .quote-fade{
+    animation:quoteIn .5s ease both;
+  }
+  @keyframes quoteIn{
+    from{opacity:0; transform:translateY(6px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .hero-actions{
+    margin-top:26px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.05em;
+    padding:10px 16px;
+    border-radius:var(--radius);
+    border:1px solid var(--line);
+    transition:all .2s;
+  }
+  .btn:hover{border-color:var(--accent); color:var(--accent);}
+  .btn.primary{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:var(--bg);
+  }
+  .btn.primary:hover{opacity:0.88; color:var(--bg);}
+
+  /* ---------- Section nav (categories) ---------- */
+  .catnav{
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    overflow-x:auto;
+    position:sticky;
+    top:60px;
+    z-index:30;
+    background:var(--bg);
+  }
+  .catnav::-webkit-scrollbar{display:none;}
+  .catnav-inner{
+    max-width:var(--maxw);
+    margin:0 auto;
+    padding:0 24px;
+    display:flex;
+    gap:4px;
+    white-space:nowrap;
+  }
+  .catnav button{
+    font-family:var(--mono);
+    font-size:11.5px;
+    letter-spacing:0.06em;
+    padding:13px 12px;
+    color:var(--bone-dim);
+    border-bottom:2px solid transparent;
+    text-transform:uppercase;
+  }
+  .catnav button.active{color:var(--accent); border-bottom-color:var(--accent);}
+  .catnav button:hover{color:var(--bone);}
+
+  /* ---------- Sections ---------- */
+  .section{
+    padding:48px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .section:last-child{border-bottom:none;}
+  .section-head{
+    margin-bottom:28px;
+  }
+  .section-num{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--accent);
+    letter-spacing:0.1em;
+  }
+  .section-title{
+    font-family:var(--display);
+    font-size:26px;
+    letter-spacing:0.02em;
+    margin-top:6px;
+  }
+  .section-sub{
+    font-size:14px;
+    color:var(--bone-dim);
+    margin-top:8px;
+    max-width:54ch;
+  }
+
+  .quote-grid{
+    display:flex;
+    flex-direction:column;
+    gap:0;
+  }
+  .quote-card{
+    padding:22px 0;
+    border-top:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .quote-grid .quote-card:first-child{border-top:none;}
+  .quote-card-text{
+    font-size:18px;
+    line-height:1.5;
+  }
+  .quote-card-meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--bone-dim);
+    letter-spacing:0.04em;
+  }
+  .fav-btn{
+    font-size:15px;
+    opacity:0.5;
+    transition:opacity .2s, transform .15s;
+  }
+  .fav-btn:hover{opacity:1; transform:scale(1.1);}
+  .fav-btn.active{opacity:1; color:var(--accent);}
+
+  .faith-toggle{
+    display:inline-flex;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:3px;
+    margin-bottom:24px;
+    gap:2px;
+  }
+  .faith-toggle button{
+    font-family:var(--mono);
+    font-size:11.5px;
+    letter-spacing:0.04em;
+    padding:7px 14px;
+    border-radius:18px;
+    color:var(--bone-dim);
+  }
+  .faith-toggle button.active{
+    background:var(--accent);
+    color:var(--bg);
+  }
+
+  .tips-cols{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:28px;
+  }
+  @media(min-width:640px){
+    .tips-cols{grid-template-columns:1fr 1fr;}
+  }
+  .tips-col-head{
+    font-family:var(--display);
+    font-size:15px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:14px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .tips-list{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .tip-item{
+    font-size:14.5px;
+    line-height:1.55;
+    display:flex;
+    gap:10px;
+  }
+  .tip-item .num{
+    font-family:var(--mono);
+    color:var(--bone-dim);
+    font-size:12px;
+    flex-shrink:0;
+    width:20px;
+  }
+
+  /* ---------- Footer ---------- */
+  footer{
+    padding:0 0 50px;
+    text-align:center;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--bone-dim);
+    letter-spacing:0.04em;
+  }
+  .footer-connect{
+    padding:44px 0 40px;
+    border-top:1px solid var(--line);
+  }
+  .footer-connect-head{
+    font-family:var(--display);
+    font-size:13px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--bone-dim);
+    text-align:center;
+    margin-bottom:22px;
+  }
+  .footer-links{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:26px;
+  }
+  .footer-link{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.03em;
+    padding:10px 16px;
+    border:1px solid var(--line);
+    border-radius:20px;
+    color:var(--bone);
+    transition:border-color .2s, transform .15s, color .2s;
+  }
+  .footer-link:hover{
+    border-color:var(--accent);
+    color:var(--accent);
+    transform:translateY(-1px);
+  }
+  .footer-link .dot-icon{
+    width:7px; height:7px;
+    border-radius:50%;
+    background:var(--accent);
+    flex-shrink:0;
+  }
+  .footer-contact{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--bone-dim);
+  }
+  .footer-contact a{
+    color:var(--bone);
+    transition:color .2s;
+  }
+  .footer-contact a:hover{color:var(--accent);}
+  .footer-contact-row{display:flex; gap:14px; flex-wrap:wrap; justify-content:center;}
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.6);
+    backdrop-filter:blur(3px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:20px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--bg-raised);
+    border:1px solid var(--line);
+    border-radius:6px;
+    max-width:380px;
+    width:100%;
+    padding:28px 26px;
+    max-height:86vh;
+    overflow-y:auto;
+  }
+  .modal-title{
+    font-family:var(--display);
+    font-size:19px;
+    letter-spacing:0.04em;
+    margin-bottom:18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .modal-close{font-size:18px; opacity:0.6;}
+  .modal-close:hover{opacity:1;}
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.05em;
+    color:var(--bone-dim);
+    margin-bottom:6px;
+  }
+  .field input{
+    width:100%;
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:10px 12px;
+    font-size:14px;
+  }
+  .field input:focus{border-color:var(--accent);}
+  .modal-sub{
+    font-size:13px;
+    color:var(--bone-dim);
+    margin-bottom:18px;
+    line-height:1.5;
+  }
+  .modal-error{
+    font-size:12.5px;
+    color:var(--danger);
+    margin-top:-4px;
+    margin-bottom:14px;
+    display:none;
+  }
+  .modal-switch{
+    margin-top:16px;
+    font-size:12.5px;
+    color:var(--bone-dim);
+    text-align:center;
+  }
+  .modal-switch button{color:var(--accent); text-decoration:underline;}
+  .full-btn{width:100%; padding:11px; justify-content:center; display:flex;}
+
+  .theme-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin-bottom:20px;
+  }
+  .theme-swatch{
+    aspect-ratio:1;
+    border-radius:6px;
+    border:2px solid transparent;
+    display:flex;
+    align-items:flex-end;
+    padding:8px;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:0.02em;
+    transition:border-color .2s, transform .15s;
+  }
+  .theme-swatch:hover{transform:scale(1.03);}
+  .theme-swatch.active{border-color:var(--accent);}
+
+  .avatar-picker{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .avatar-opt{
+    aspect-ratio:1;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px;
+    border:2px solid transparent;
+    background:var(--bg);
+  }
+  .avatar-opt.active{border-color:var(--accent);}
+
+  .upload-row{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    margin-bottom:18px;
+  }
+  .upload-row input[type=file]{display:none;}
+  .upload-label{
+    font-family:var(--mono);
+    font-size:11.5px;
+    border:1px solid var(--line);
+    padding:9px 14px;
+    border-radius:var(--radius);
+  }
+  .upload-label:hover{border-color:var(--accent); color:var(--accent);}
+
+  .user-pill{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px;
+    background:var(--bg);
+    border-radius:6px;
+    margin-bottom:18px;
+  }
+  .user-pill .ava{
+    width:38px; height:38px;
+    border-radius:50%;
+    overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px;
+    background:var(--bg-raised);
+    flex-shrink:0;
+  }
+  .user-pill .ava img{width:100%; height:100%; object-fit:cover;}
+  .user-pill .name{font-size:14px; font-weight:600;}
+  .user-pill .email{font-family:var(--mono); font-size:11px; color:var(--bone-dim);}
+
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--bg-raised);
+    border:1px solid var(--accent);
+    color:var(--bone);
+    padding:12px 20px;
+    border-radius:var(--radius);
+    font-family:var(--mono);
+    font-size:12.5px;
+    z-index:200;
+    opacity:0;
+    pointer-events:none;
+    transition:all .3s ease;
+  }
+  .toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+
+  [data-i18n-en], [data-i18n-sw]{display:none;}
+  html[data-lang="en"] [data-i18n-en]{display:revert;}
+  html[data-lang="sw"] [data-i18n-sw]{display:revert;}
+  html[data-lang="en"] [data-i18n-en].flex{display:flex;}
+  html[data-lang="sw"] [data-i18n-sw].flex{display:flex;}
+  html[data-lang="en"] [data-i18n-en].grid{display:grid;}
+  html[data-lang="sw"] [data-i18n-sw].grid{display:grid;}
+  html[data-lang="en"] [data-i18n-en].inline-flex{display:inline-flex;}
+  html[data-lang="sw"] [data-i18n-sw].inline-flex{display:inline-flex;}
+
+  .visually-hidden{
+    position:absolute; width:1px; height:1px;
+    overflow:hidden; clip:rect(0,0,0,0);
+  }
+
+  @media(max-width:480px){
+    .brand{font-size:16px; letter-spacing:0.26em;}
+    .quote-text{font-size:24px;}
+    .hero{padding:44px 0 30px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SPLASH SCREEN ============ -->
+<div id="splash" style="position:fixed;inset:0;background:#1E1E1D;z-index:9999;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease, visibility .6s ease;">
+  <div id="splashMark" style="opacity:0;transform:translateY(6px);transition:opacity .7s ease, transform .7s ease;text-align:center;">
+    <div style="height:1px;background:#EDE9E1;width:200px;margin:0 auto 14px;"></div>
+    <div style="font-family:'Arial Narrow',sans-serif;font-weight:700;font-size:38px;letter-spacing:0.3em;color:#EDE9E1;">JAFE</div>
+    <div style="height:1px;background:#EDE9E1;width:200px;margin:14px auto 0;"></div>
+  </div>
+</div>
+
+<!-- ============ TOP BAR ============ -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="rule"></span>
+      JAFE
+      <span class="rule"></span>
+    </div>
+    <div class="topbar-actions">
+      <button class="lang-toggle" id="langToggle" aria-label="Toggle language">
+        <span data-lang-opt="en" class="active">EN</span><span>/</span><span data-lang-opt="sw">SW</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" aria-label="Theme settings" title="Theme">◐</button>
+      <button class="avatar-btn" id="avatarBtn" aria-label="Account">
+        <span id="avatarBtnInner">＋</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ STATUS STRIP ============ -->
+<div class="statusbar">
+  <div class="statusbar-inner" id="statusStrip">
+    <span class="status-chip"><span class="dot"></span><span id="statusLocation">Locating…</span></span>
+    <span class="status-chip" id="statusTime">--:--</span>
+    <span class="status-chip" id="statusWeather">—</span>
+  </div>
+</div>
+
+<!-- ============ HERO ============ -->
+<div class="container">
+  <div class="hero">
+    <div class="hero-eyebrow">
+      <span data-i18n-en>Today's Thought</span><span data-i18n-sw>Wazo La Leo</span>
+    </div>
+    <div class="quote-stage">
+      <div id="heroQuote">
+        <div class="quote-text quote-fade" id="heroQuoteText">Loading…</div>
+        <div class="quote-source" id="heroQuoteSource"></div>
+      </div>
+    </div>
+    <div class="thought-line" id="thoughtLine"></div>
+    <div class="hero-actions">
+      <button class="btn primary" id="newQuoteBtn">
+        <span data-i18n-en>New thought</span><span data-i18n-sw>Wazo Jipya</span>
+      </button>
+      <button class="btn" id="heroFavBtn">
+        <span data-i18n-en>♡ Save</span><span data-i18n-sw>♡ Hifadhi</span>
+      </button>
+      <button class="btn" id="submitQuoteBtn" style="display:none;">
+        <span data-i18n-en>✍ Submit a quote</span><span data-i18n-sw>✍ Tuma msemo</span>
+      </button>
+    </div>
+
+    <!-- Quote of the Day banner (shown when admin has published one) -->
+    <div id="qotdBanner" style="display:none; margin-top:32px; padding:20px; border:1px solid var(--accent); border-radius:6px; background:var(--accent-soft);">
+      <div style="font-family:var(--mono); font-size:10px; letter-spacing:0.18em; color:var(--accent); text-transform:uppercase; margin-bottom:10px;">
+        <span data-i18n-en>✦ Quote of the Day</span><span data-i18n-sw>✦ Msemo wa Leo</span>
+      </div>
+      <div id="qotdText" style="font-size:20px; line-height:1.4; font-weight:400;"></div>
+      <div id="qotdAuthor" style="font-family:var(--mono); font-size:11px; color:var(--bone-dim); margin-top:10px; letter-spacing:0.04em;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CATEGORY NAV ============ -->
+<div class="catnav">
+  <div class="catnav-inner" id="catNav">
+    <button data-cat="love" class="active"><span data-i18n-en>Love</span><span data-i18n-sw>Mapenzi</span></button>
+    <button data-cat="business"><span data-i18n-en>Business</span><span data-i18n-sw>Biashara</span></button>
+    <button data-cat="education"><span data-i18n-en>Education</span><span data-i18n-sw>Elimu</span></button>
+    <button data-cat="motivation"><span data-i18n-en>Motivation</span><span data-i18n-sw>Motisha</span></button>
+    <button data-cat="growth"><span data-i18n-en>Growth</span><span data-i18n-sw>Kukua</span></button>
+    <button data-cat="faith"><span data-i18n-en>Faith</span><span data-i18n-sw>Dini</span></button>
+    <button data-cat="saved"><span data-i18n-en>Saved</span><span data-i18n-sw>Zilizohifadhiwa</span></button>
+  </div>
+</div>
+
+<!-- ============ MAIN CONTENT ============ -->
+<div class="container" id="mainContent">
+
+  <!-- LOVE -->
+  <section class="section" data-panel="love">
+    <div class="section-head">
+      <div class="section-num">01</div>
+      <div class="section-title"><span data-i18n-en>Love &amp; Relationships</span><span data-i18n-sw>Mapenzi &amp; Mahusiano</span></div>
+      <div class="section-sub"><span data-i18n-en>Words for the heart, in two tongues.</span><span data-i18n-sw>Maneno ya moyo, kwa lugha mbili.</span></div>
+    </div>
+    <div class="quote-grid" id="grid-love"></div>
+  </section>
+
+  <!-- BUSINESS -->
+  <section class="section" data-panel="business" style="display:none">
+    <div class="section-head">
+      <div class="section-num">02</div>
+      <div class="section-title"><span data-i18n-en>Business</span><span data-i18n-sw>Biashara</span></div>
+      <div class="section-sub"><span data-i18n-en>Sharp thinking for builders and traders.</span><span data-i18n-sw>Mawazo makini kwa wajenzi na wafanyabiashara.</span></div>
+    </div>
+    <div class="quote-grid" id="grid-business"></div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section class="section" data-panel="education" style="display:none">
+    <div class="section-head">
+      <div class="section-num">03</div>
+      <div class="section-title"><span data-i18n-en>Education</span><span data-i18n-sw>Elimu</span></div>
+      <div class="section-sub"><span data-i18n-en>On learning, patience, and the long road.</span><span data-i18n-sw>Kuhusu kujifunza, uvumilivu, na safari ndefu.</span></div>
+    </div>
+    <div class="quote-grid" id="grid-education"></div>
+  </section>
+
+  <!-- MOTIVATION -->
+  <section class="section" data-panel="motivation" style="display:none">
+    <div class="section-head">
+      <div class="section-num">04</div>
+      <div class="section-title"><span data-i18n-en>Motivation</span><span data-i18n-sw>Motisha</span></div>
+      <div class="section-sub"><span data-i18n-en>For the mornings you need a push.</span><span data-i18n-sw>Kwa asubuhi unapohitaji msukumo.</span></div>
+    </div>
+    <div class="quote-grid" id="grid-motivation"></div>
+  </section>
+
+  <!-- GROWTH (Men/Women tips) -->
+  <section class="section" data-panel="growth" style="display:none">
+    <div class="section-head">
+      <div class="section-num">05</div>
+      <div class="section-title"><span data-i18n-en>Personal Growth</span><span data-i18n-sw>Kukua Binafsi</span></div>
+      <div class="section-sub"><span data-i18n-en>Practical ground rules — for men, and for women.</span><span data-i18n-sw>Misingi ya vitendo — kwa wanaume, na kwa wanawake.</span></div>
+    </div>
+    <div class="tips-cols">
+      <div>
+        <div class="tips-col-head"><span data-i18n-en>For Men</span><span data-i18n-sw>Kwa Wanaume</span></div>
+        <div class="tips-list" id="tips-men"></div>
+      </div>
+      <div>
+        <div class="tips-col-head"><span data-i18n-en>For Women</span><span data-i18n-sw>Kwa Wanawake</span></div>
+        <div class="tips-list" id="tips-women"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAITH -->
+  <section class="section" data-panel="faith" style="display:none">
+    <div class="section-head">
+      <div class="section-num">06</div>
+      <div class="section-title"><span data-i18n-en>Faith</span><span data-i18n-sw>Dini</span></div>
+      <div class="section-sub"><span data-i18n-en>Scripture for reflection, from both traditions.</span><span data-i18n-sw>Maandiko ya kutafakari, kutoka mila mbili.</span></div>
+    </div>
+    <div class="faith-toggle" id="faithToggle">
+      <button data-faith="christian" class="active"><span data-i18n-en>Christian</span><span data-i18n-sw>Kikristo</span></button>
+      <button data-faith="islamic"><span data-i18n-en>Islamic</span><span data-i18n-sw>Kiislamu</span></button>
+    </div>
+    <div class="quote-grid" id="grid-faith"></div>
+  </section>
+
+  <!-- SAVED -->
+  <section class="section" data-panel="saved" style="display:none">
+    <div class="section-head">
+      <div class="section-num">07</div>
+      <div class="section-title"><span data-i18n-en>Saved</span><span data-i18n-sw>Zilizohifadhiwa</span></div>
+      <div class="section-sub"><span data-i18n-en>Your collection, kept just for you.</span><span data-i18n-sw>Mkusanyiko wako, umehifadhiwa kwa ajili yako.</span></div>
+    </div>
+    <div class="quote-grid" id="grid-saved"></div>
+    <div id="savedEmpty" style="display:none; color:var(--bone-dim); font-size:14px; padding:20px 0;">
+      <span data-i18n-en>Nothing saved yet. Tap ♡ on any quote to keep it here.</span>
+      <span data-i18n-sw>Hakuna kilichohifadhiwa bado. Bofya ♡ kwenye msemo wowote kuihifadhi hapa.</span>
+    </div>
+  </section>
+
+</div>
+
+<div class="footer-connect container">
+  <div class="footer-connect-head">
+    <span data-i18n-en>Stay connected</span><span data-i18n-sw>Endelea Kuwa Karibu</span>
+  </div>
+  <div class="footer-links">
+    <a class="footer-link" href="https://whatsapp.com/channel/0029VbDGRzsIt5rwJ4b4YG1M" target="_blank" rel="noopener">
+      <span class="dot-icon"></span>
+      <span data-i18n-en>Join our WhatsApp channel</span><span data-i18n-sw>Jiunge na channel yetu ya WhatsApp</span>
+    </a>
+    <a class="footer-link" href="https://chat.whatsapp.com/JSWU70mUnvwGaIUdl66vVt?s=cl&p=a&mlu=0" target="_blank" rel="noopener">
+      <span class="dot-icon"></span>
+      <span data-i18n-en>Join our WhatsApp group chat</span><span data-i18n-sw>Jiunge na group letu la WhatsApp</span>
+    </a>
+  </div>
+  <div class="footer-contact">
+    <div class="footer-contact-row">
+      <span><span data-i18n-en>Reach us:</span><span data-i18n-sw>Wasiliana:</span> <a href="tel:0799246100">0799 246 100</a></span>
+      <span><a href="tel:0637565100">0637 565 100</a></span>
+    </div>
+    <div>
+      <span data-i18n-en>WhatsApp:</span><span data-i18n-sw>WhatsApp:</span> <a href="https://wa.me/255799246100" target="_blank" rel="noopener">0799 246 100</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span data-i18n-en>JAFE — a quiet place to think</span>
+  <span data-i18n-sw>JAFE — mahali tulivu pa kutafakari</span>
+</footer>
+
+<!-- ============ AUTH MODAL ============ -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="authModalTitle"><span data-i18n-en>Sign in</span><span data-i18n-sw>Ingia</span></span>
+      <button class="modal-close" data-close-modal>✕</button>
+    </div>
+
+    <div id="authLoggedOut">
+      <p class="modal-sub" id="authModalSub">
+        <span data-i18n-en>Sign in to save quotes and set up your profile.</span>
+        <span data-i18n-sw>Ingia kuhifadhi misemo na kuweka wasifu wako.</span>
+      </p>
+      <div class="field">
+        <label><span data-i18n-en>Name</span><span data-i18n-sw>Jina</span></label>
+        <input type="text" id="authName" autocomplete="name">
+      </div>
+      <div class="field" id="authEmailField">
+        <label>Email</label>
+        <input type="email" id="authEmail" autocomplete="email">
+      </div>
+      <div class="field">
+        <label><span data-i18n-en>Password</span><span data-i18n-sw>Nenosiri</span></label>
+        <input type="password" id="authPassword" autocomplete="current-password">
+      </div>
+      <div class="modal-error" id="authError"></div>
+      <button class="btn primary full-btn" id="authSubmitBtn">
+        <span data-i18n-en>Sign in</span><span data-i18n-sw>Ingia</span>
+      </button>
+      <div class="modal-switch">
+        <span id="authSwitchText"><span data-i18n-en>New here?</span><span data-i18n-sw>Mgeni?</span></span>
+        <button id="authSwitchBtn"><span data-i18n-en>Create an account</span><span data-i18n-sw>Fungua akaunti</span></button>
+      </div>
+    </div>
+
+    <div id="authLoggedIn" style="display:none">
+      <div class="user-pill">
+        <div class="ava" id="profileAva">👤</div>
+        <div>
+          <div class="name" id="profileName">—</div>
+          <div class="email" id="profileEmail">—</div>
+        </div>
+      </div>
+
+      <div class="upload-row">
+        <label class="upload-label" for="avatarUpload"><span data-i18n-en>Upload photo</span><span data-i18n-sw>Pakia picha</span></label>
+        <input type="file" id="avatarUpload" accept="image/*">
+        <button class="btn" id="removePhotoBtn"><span data-i18n-en>Remove</span><span data-i18n-sw>Ondoa</span></button>
+      </div>
+
+      <div class="field">
+        <label><span data-i18n-en>Or pick an icon</span><span data-i18n-sw>Au chagua ikoni</span></label>
+        <div class="avatar-picker" id="avatarPicker"></div>
+      </div>
+
+      <button class="btn full-btn" id="logoutBtn" style="margin-top:6px;">
+        <span data-i18n-en>Sign out</span><span data-i18n-sw>Toka</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ THEME MODAL ============ -->
+<div class="modal-overlay" id="themeModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span><span data-i18n-en>Theme</span><span data-i18n-sw>Mandhari</span></span>
+      <button class="modal-close" data-close-modal>✕</button>
+    </div>
+    <p class="modal-sub">
+      <span data-i18n-en>Pick a palette. Charcoal is the original JAFE look.</span>
+      <span data-i18n-sw>Chagua mpangilio wa rangi. Charcoal ni mwonekano asilia wa JAFE.</span>
+    </p>
+    <div class="theme-grid" id="themeGrid"></div>
+  </div>
+</div>
+
+<!-- ============ SUBMIT QUOTE MODAL ============ -->
+<div class="modal-overlay" id="submitQuoteModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span><span data-i18n-en>✍ Submit a Quote</span><span data-i18n-sw>✍ Tuma Msemo</span></span>
+      <button class="modal-close" data-close-modal>✕</button>
+    </div>
+    <p class="modal-sub">
+      <span data-i18n-en>Share a quote you love. The admin will review it and may publish it as Quote of the Day — with your name on it.</span>
+      <span data-i18n-sw>Shiriki msemo unaopenda. Admin ataupitia na anaweza kuuchapisha kama Msemo wa Leo — na jina lako.</span>
+    </p>
+    <div class="field">
+      <label><span data-i18n-en>Your quote (English)</span><span data-i18n-sw>Msemo wako (Kiingereza)</span></label>
+      <textarea id="submitQuoteEn" rows="3" style="width:100%; background:var(--bg); border:1px solid var(--line); border-radius:var(--radius); padding:10px 12px; font-size:14px; color:var(--bone); resize:vertical;"></textarea>
+    </div>
+    <div class="field">
+      <label><span data-i18n-en>Swahili version (optional)</span><span data-i18n-sw>Toleo la Kiswahili (hiari)</span></label>
+      <textarea id="submitQuoteSw" rows="3" style="width:100%; background:var(--bg); border:1px solid var(--line); border-radius:var(--radius); padding:10px 12px; font-size:14px; color:var(--bone); resize:vertical;"></textarea>
+    </div>
+    <div class="modal-error" id="submitQuoteError"></div>
+    <button class="btn primary full-btn" id="submitQuoteConfirmBtn">
+      <span data-i18n-en>Send for review</span><span data-i18n-sw>Tuma kwa mapitio</span>
+    </button>
+  </div>
+</div>
+
+<!-- ============ ADMIN PUBLISH QUOTE MODAL ============ -->
+<div class="modal-overlay" id="adminPublishModal">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-title">
+      <span>📣 <span data-i18n-en>Publish Quote of the Day</span><span data-i18n-sw>Chapisha Msemo wa Leo</span></span>
+      <button class="modal-close" id="adminPublishCloseBtn">✕</button>
+    </div>
+
+    <!-- Admin direct publish -->
+    <div style="margin-bottom:22px;">
+      <div class="tips-col-head" style="margin-bottom:12px;">
+        <span data-i18n-en>Post your own quote directly</span><span data-i18n-sw>Chapisha msemo wako moja kwa moja</span>
+      </div>
+      <div class="field">
+        <label><span data-i18n-en>Quote (English)</span><span data-i18n-sw>Msemo (Kiingereza)</span></label>
+        <textarea id="adminDirectEn" rows="3" style="width:100%; background:var(--bg); border:1px solid var(--line); border-radius:var(--radius); padding:10px 12px; font-size:14px; color:var(--bone); resize:vertical;"></textarea>
+      </div>
+      <div class="field">
+        <label><span data-i18n-en>Quote (Swahili)</span><span data-i18n-sw>Msemo (Kiswahili)</span></label>
+        <textarea id="adminDirectSw" rows="3" style="width:100%; background:var(--bg); border:1px solid var(--line); border-radius:var(--radius); padding:10px 12px; font-size:14px; color:var(--bone); resize:vertical;"></textarea>
+      </div>
+      <div class="modal-error" id="adminDirectError"></div>
+      <button class="btn primary full-btn" id="adminDirectPublishBtn">
+        <span data-i18n-en>Publish now</span><span data-i18n-sw>Chapisha sasa</span>
+      </button>
+    </div>
+
+    <div style="border-top:1px solid var(--line); padding-top:20px;">
+      <div class="tips-col-head" style="margin-bottom:12px;">
+        <span data-i18n-en>Or pick from submitted quotes</span><span data-i18n-sw>Au chagua kutoka mapendekezo ya watumiaji</span>
+      </div>
+      <div id="adminSubmissionsList" style="max-height:280px; overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
